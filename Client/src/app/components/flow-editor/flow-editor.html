@@ -1,0 +1,171 @@
+@if (!readOnly()) {
+  <div class="flow-toolbar">
+    <p>図形を選び、追加する方向を指定してください。</p>
+    <div class="add-actions">
+      <label
+        >追加する位置<select [(ngModel)]="direction" [ngModelOptions]="{ standalone: true }">
+          <option value="above" [disabled]="!selectedStep()">上</option>
+          <option value="below">下</option>
+          <option value="right" [disabled]="selectedStep()?.type !== 'condition'">
+            右（条件の分岐）
+          </option>
+        </select></label
+      >
+      <button
+        type="button"
+        class="add"
+        (click)="addStep(direction)"
+        [disabled]="
+          (direction === 'above' && !selectedStep()) ||
+          (direction === 'right' && selectedStep()?.type !== 'condition')
+        "
+      >
+        ＋ 処理を追加
+      </button>
+    </div>
+  </div>
+}
+<div class="diagram-scroll" aria-label="フロー図のプレビュー">
+  <div class="canvas" [style.width.px]="layout().width" [style.height.px]="layout().height">
+    <svg
+      class="connectors"
+      [attr.width]="layout().width"
+      [attr.height]="layout().height"
+      aria-hidden="true"
+    >
+      <defs>
+        <marker
+          id="flow-arrow"
+          viewBox="0 0 10 10"
+          refX="9"
+          refY="5"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#b86d50" />
+        </marker>
+      </defs>
+      @for (line of layout().lines; track $index) {
+        <line
+          [attr.x1]="line.x1"
+          [attr.y1]="line.y1"
+          [attr.x2]="line.x2"
+          [attr.y2]="line.y2"
+          stroke="#b86d50"
+          stroke-width="2"
+          marker-end="url(#flow-arrow)"
+        />
+      }
+    </svg>
+    <div class="canvas-terminal" style="left: 100px; top: 35px">開始</div>
+    @for (item of layout().nodes; track item.step.id) {
+      @if (readOnly() && item.step.recipeUrl) {
+        <div
+          class="canvas-node readonly-node"
+          [class.is-condition]="item.step.type === 'condition'"
+          [class.is-input]="item.step.type === 'input'"
+          [style.left.px]="item.x"
+          [style.top.px]="item.y"
+        >
+          <span>{{ item.step.label || '無題の処理' }}</span>
+          <a
+            [href]="item.step.recipeUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            [attr.aria-label]="item.step.label + 'の参照先を新しいタブで開く'"
+            >open</a
+          >
+        </div>
+      } @else {
+        <button
+          type="button"
+          class="canvas-node"
+          [class.is-condition]="item.step.type === 'condition'"
+          [class.is-input]="item.step.type === 'input'"
+          [class.is-selected]="selectedId() === item.step.id"
+          [class.has-link]="!readOnly() && !!item.step.recipeUrl"
+          [style.left.px]="item.x"
+          [style.top.px]="item.y"
+          (click)="!readOnly() && selectedId.set(item.step.id)"
+          [disabled]="readOnly()"
+          [attr.aria-pressed]="selectedId() === item.step.id"
+        >
+          <span>{{ item.step.label || '無題の処理' }}</span>
+        </button>
+        @if (!readOnly() && item.step.recipeUrl) {
+          <a class="edit-node-link" [style.left.px]="item.x" [style.top.px]="item.y + 18" [href]="item.step.recipeUrl" target="_blank" rel="noopener noreferrer" [attr.aria-label]="item.step.label + 'の参照先を新しいタブで開く'">open</a>
+        }
+      }
+    }
+    <div class="canvas-terminal" [style.left.px]="100" [style.top.px]="layout().endY">終了</div>
+  </div>
+</div>
+@if (!readOnly()) {
+  @for (step of steps(); track step.id; let index = $index) {
+    @if (selectedId() === step.id) {
+      <div class="editor">
+        <h3>処理の設定</h3>
+        <label
+          >表示する文字<input
+            [ngModel]="step.label"
+            (ngModelChange)="updateStep(step.id, { label: $event })"
+            [ngModelOptions]="{ standalone: true }"
+        /></label>
+        <label
+          >種類<select
+            [ngModel]="step.type"
+            (ngModelChange)="updateStep(step.id, { type: $event })"
+            [ngModelOptions]="{ standalone: true }"
+          >
+            <option value="process" [disabled]="!!branchStep(step.id)">処理</option>
+            <option value="input" [disabled]="!!branchStep(step.id)">入出力</option>
+            <option value="condition">条件</option>
+          </select></label
+        >
+        <label
+          >参照レシピのURL<input
+            type="url"
+            [ngModel]="step.recipeUrl"
+            (ngModelChange)="updateStep(step.id, { recipeUrl: $event })"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="https://... または /recipes/..."
+        /></label>
+        <div class="editor-actions">
+          @if (!step.branchOf) {
+            <button
+              type="button"
+              (click)="moveStep(mainIndex(step.id), -1)"
+              [disabled]="mainIndex(step.id) === 0"
+            >
+              ↑ 上へ</button
+            ><button
+              type="button"
+              (click)="moveStep(mainIndex(step.id), 1)"
+              [disabled]="mainIndex(step.id) === mainSteps().length - 1"
+            >
+              ↓ 下へ
+            </button>
+          } @else {
+            <button
+              type="button"
+              (click)="moveBranch(step, -1)"
+              [disabled]="branchIndex(step) === 0"
+            >
+              ↑ 上へ
+            </button>
+            <button
+              type="button"
+              (click)="moveBranch(step, 1)"
+              [disabled]="branchIndex(step) === branchSteps(step.branchOf!).length - 1"
+            >
+              ↓ 下へ
+            </button>
+          }
+          <button type="button" class="delete" (click)="removeStep(step.id)">削除</button>
+        </div>
+      </div>
+    }
+  }
+  <p class="hint">条件の右側にも処理を追加できます。条件を削除すると右側の処理も削除されます。</p>
+}

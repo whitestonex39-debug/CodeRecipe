@@ -1,0 +1,80 @@
+<section class="create-page">
+  @if (recipe(); as item) {
+    <h1>{{ item.data.title }}</h1>
+    <img
+      class="cover-preview"
+      [src]="recipeImage(item.data['image'], item.data.categories)"
+      alt=""
+    />
+    <p>{{ item.data.categories?.join('・') }}</p>
+    <div class="view-actions">
+      <button type="button" class="secondary" [routerLink]="['/recipes', item.id, 'edit']">
+        編集する
+      </button>
+      <button type="button" class="secondary" (click)="deleteRecipe(item)" [disabled]="deleting()">
+        {{ deleting() ? '削除中…' : '削除する' }}
+      </button>
+    </div>
+    @if (error()) {
+      <p role="alert" class="status">{{ error() }}</p>
+    }
+    <section class="panel">
+      <h2>フロー</h2>
+      <app-flow-editor [steps]="item.data['flowSteps'] || []" [readOnly]="true" />
+    </section>
+    <section class="panel">
+      <h2>サンプルコード</h2>
+      @if (item.data['repository']) {
+        <a [href]="item.data['repository']" target="_blank" rel="noopener noreferrer"
+          >リモートリポジトリを開く</a
+        >
+      }
+      <pre>{{ item.data['code'] }}</pre>
+      <p>{{ item.data['comment'] }}</p>
+    </section>
+    <section class="panel">
+      <h2>技術・実装メモ</h2>
+      <pre>{{ item.data['notes'] }}</pre>
+      <div class="previews">
+        @for (image of item.data['noteImages'] || []; track $index) {
+          <img [src]="image" [alt]="'技術・実装メモの画像 ' + ($index + 1)" />
+        }
+      </div>
+      <h2>材料</h2>
+      <pre>{{ item.data['materials'] }}</pre>
+    </section>
+    @if (item.data['screenImages']?.length) {
+      <section class="panel">
+        <h2>画面結果</h2>
+        <div class="previews">
+          @for (image of item.data['screenImages']; track $index) {
+            <img [src]="image" [alt]="'画面結果の画像 ' + ($index + 1)" />
+          }
+        </div>
+      </section>
+    }
+    @if (item.data.categories?.includes('バックエンド')) {
+      <section class="panel">
+        <h2>バックエンド情報</h2>
+        <h3>リクエスト</h3>
+        <pre>{{ item.data['request'] || '未入力' }}</pre>
+        <h3>レスポンス</h3>
+        <pre>{{ item.data['response'] || '未入力' }}</pre>
+        @if (item.data['tables']) {
+          <h3>テーブル定義・説明</h3>
+        }
+        <pre>{{ item.data['tables'] }}</pre>
+        @if (item.data['sql']) {
+          <h3>SQL</h3>
+        }
+        <pre>{{ item.data['sql'] }}</pre>
+        @if (item.data['result']) {
+          <h3>クエリ結果</h3>
+        }
+        <pre>{{ item.data['result'] }}</pre>
+      </section>
+    }
+  } @else if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+</section>

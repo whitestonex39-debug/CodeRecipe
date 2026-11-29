@@ -1,0 +1,32 @@
+<app-hero />
+<section class="create-page">
+  <a routerLink="/" class="back-link">← ホームへ戻る</a>
+  <h1>{{ category || 'すべてのレシピ' }}</h1>
+  <label>レシピ名で検索<input [(ngModel)]="query" placeholder="レシピを検索..." /></label>
+  @if (category === '機能') {
+    <label
+      >区分で絞り込み<select [(ngModel)]="subcategory">
+        <option value="">すべての区分</option>
+        @for (item of subcategories; track item) {
+          <option [value]="item">{{ item }}</option>
+        }
+      </select></label
+    >
+  }
+  @if (error()) {
+    <p class="status" role="alert">{{ error() }}</p>
+  } @else {
+    <div class="category-list">
+      @for (recipe of filtered; track recipe.id) {
+        <article class="panel">
+          <h2>
+            <a [routerLink]="['/recipes', recipe.id]">{{ recipe.data.title }}</a>
+          </h2>
+          <p>{{ recipe.data.categories?.join('・') }}</p>
+        </article>
+      } @empty {
+        <p>該当するレシピがありません。</p>
+      }
+    </div>
+  }
+</section>

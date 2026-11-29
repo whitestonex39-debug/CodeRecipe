@@ -1,0 +1,66 @@
+<section class="create-page">
+  <h1>レシピ一覧</h1>
+  <section class="panel">
+    <h2>アプリ内フォルダ</h2>
+    <form (ngSubmit)="addFolder()">
+      <label>フォルダ名<input name="folderName" [(ngModel)]="folderName" /></label
+      ><label
+        >親フォルダ<select name="parent" [(ngModel)]="parentId">
+          <option value="">ルート</option>
+          @for (folder of folders(); track folder.id) {
+            <option [value]="folder.id">{{ folder.name }}</option>
+          }
+        </select></label
+      ><button type="submit" class="secondary">フォルダを作成</button>
+      @if (error()) {
+        <p role="alert" class="status">{{ error() }}</p>
+      }
+    </form>
+    <div aria-label="フォルダ一覧">
+      @for (folder of folders(); track folder.id) {
+        <p>
+          {{ folder.name }}（親: {{ folderNameFor(folder.parentId) }}）
+          <button type="button" class="secondary" (click)="renameFolder(folder)">名前変更</button>
+          <button type="button" class="secondary" (click)="deleteFolder(folder)">削除</button>
+        </p>
+      } @empty {
+        <p>フォルダはまだありません。</p>
+      }
+    </div>
+    <label
+      >表示するフォルダ<select [(ngModel)]="selected">
+        <option value="">すべて</option>
+        @for (folder of folders(); track folder.id) {
+          <option [value]="folder.id">
+            {{ folder.name }}（{{ folderNameFor(folder.parentId) }}）
+          </option>
+        }
+      </select></label
+    >
+  </section>
+  <section class="panel">
+    <h2>検索</h2>
+    <label>レシピ名<input [(ngModel)]="query" placeholder="レシピを検索" /></label
+    ><label
+      >区分<select [(ngModel)]="category">
+        <option value="">すべて</option>
+        <option>機能</option>
+        <option>フロントエンド</option>
+        <option>HTML/CSS</option>
+        <option>バックエンド</option>
+      </select></label
+    >
+    @for (recipe of filtered; track recipe.id) {
+      <p>
+        <a [routerLink]="['/recipes', recipe.id]">{{ recipe.data.title }}</a>　{{
+          recipe.data.categories?.join('・')
+        }}　{{ folderNameFor(recipe.data.folder) }}
+      </p>
+    } @empty {
+      <p>レシピがありません。</p>
+    }
+  </section>
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+</section>

@@ -1,0 +1,236 @@
+<section class="create-page">
+  <form (ngSubmit)="saveDraft()">
+    <header class="page-heading recipe-heading">
+      <h2>設定</h2>
+      <fieldset>
+        <legend>作成モード</legend>
+        <div class="choices">
+          <label
+            ><input type="radio" name="mode" value="manual" [(ngModel)]="draft.mode" />
+            手書き</label
+          ><label
+            ><input type="radio" name="mode" value="automatic" [(ngModel)]="draft.mode" />
+            コードから自動作成</label
+          >
+        </div>
+      </fieldset>
+      @if (draft.mode === 'automatic') {
+        <div class="notice">
+          <strong>コードを読み込む</strong>
+          <p>ファイルを選択できます。自動解析・レシピ生成は準備中です。</p>
+          <input type="file" multiple (change)="readFiles($event)" />
+          <p>{{ selectedFiles().join('、') }}</p>
+        </div>
+      }
+      <fieldset class="category-field">
+        <legend>区分</legend>
+        <div class="choices">
+          @for (category of categories; track category) {
+            <label
+              ><input
+                type="checkbox"
+                [checked]="hasCategory(category)"
+                (change)="setCategory(category, $any($event.target).checked)"
+              />
+              {{ category }}</label
+            >
+          }
+        </div>
+      </fieldset>
+      <div class="recipe-identity">
+        <h2 class="title-field">レシピ名</h2>
+        <input name="title" [(ngModel)]="draft.title" placeholder="例：ノーマルボタン" />
+      </div>
+      <label
+        >レシピ画像（任意・1MB以下）<input
+          type="file"
+          accept="image/*"
+          (change)="readCover($event)"
+      /></label>
+      @if (coverError()) {
+        <p class="status" role="alert">{{ coverError() }}</p>
+      }
+      <img
+        class="cover-preview"
+        [src]="recipeImage(draft.image, draft.categories)"
+        alt="レシピ画像のプレビュー"
+      />
+      @if (draft.image) {
+        <button type="button" class="secondary" (click)="draft.image = ''">画像を削除</button>
+      }
+      <p class="hint">
+        画像未選択の場合、区分のデフォルト画像を使用します。複数区分の場合は「機能」→「フロントエンド」→「HTML/CSS」→「バックエンド」の順に優先します。
+      </p>
+    </header>
+
+    <div class="workspace-grid">
+      <section class="panel flow-panel">
+        <h2>フロー図</h2>
+        <app-flow-editor [steps]="draft.flowSteps" (stepsChange)="draft.flowSteps = $event" />
+        @if (draft.flow) {
+          <label
+            >以前入力したフローメモ<textarea
+              name="flow"
+              [(ngModel)]="draft.flow"
+              rows="4"
+            ></textarea>
+          </label>
+        }
+      </section>
+      <section class="panel">
+        <h2>サンプルコード</h2>
+        <p class="hint">
+          1. リポジトリを選んでIDEを開く → 2. コードを書きコミット・プッシュ → 3.
+          リモートのリンクを入力
+        </p>
+        <label
+          >登録済みリポジトリ<select name="repositoryId" [(ngModel)]="draft.repositoryId">
+            <option value="">選択してください</option>
+            @for (repo of repositories(); track repo.id) {
+              <option [value]="repo.id">{{ repo.name }}</option>
+            }
+          </select></label
+        >
+
+        <label
+          >材料<textarea
+            name="materials"
+            [(ngModel)]="draft.materials"
+            rows="3"
+            placeholder="依存関係や環境構築"
+          ></textarea>
+        </label>
+        <div class="grid two">
+          <label
+            >使用するIDE
+            <select name="ide" [(ngModel)]="draft.ide">
+              <option>VS Code</option>
+              <option>Visual Studio</option>
+              <option>その他</option>
+            </select>
+          </label>
+        </div>
+        <button type="button" (click)="openIde()">IDEを開く</button>
+        <label
+          >プッシュしたサンプルコードのリモートリンク<input
+            type="url"
+            name="repository"
+            [(ngModel)]="draft.repository"
+            placeholder="https://github.com/..."
+        /></label>
+        <h2>技術・実装メモ</h2>
+        <label
+          >メモ <small>Markdown形式で記入できます</small
+          ><textarea
+            name="notes"
+            [(ngModel)]="draft.notes"
+            rows="6"
+            placeholder="実装のポイントや注意点・依存関係などを記入"
+          ></textarea></label
+        ><label
+          >画像を添付（1枚2MB以下）<input
+            type="file"
+            accept="image/*"
+            multiple
+            (change)="readImages($event, 'notes')"
+        /></label>
+        <div class="previews">
+          @for (image of draft.noteImages; track $index) {
+            <div>
+              <img [src]="image" alt="添付画像のプレビュー" /><button
+                type="button"
+                class="secondary"
+                (click)="removeImage('notes', $index)"
+                [attr.aria-label]="'メモ画像' + ($index + 1) + 'を削除'"
+              >
+                画像を削除
+              </button>
+            </div>
+          }
+        </div>
+      </section>
+    </div>
+
+    @if (hasCategory('フロントエンド') || hasCategory('HTML/CSS')) {
+      <section class="panel">
+        <h2>画面結果</h2>
+        <label
+          >完成画面の画像（任意・1枚2MB以下）<input
+            type="file"
+            accept="image/*"
+            multiple
+            (change)="readImages($event, 'screen')"
+        /></label>
+        <div class="previews">
+          @for (image of draft.screenImages; track $index) {
+            <div>
+              <img [src]="image" alt="画面結果のプレビュー" /><button
+                type="button"
+                class="secondary"
+                (click)="removeImage('screen', $index)"
+                [attr.aria-label]="'画面結果画像' + ($index + 1) + 'を削除'"
+              >
+                画像を削除
+              </button>
+            </div>
+          }
+        </div>
+      </section>
+    }
+    @if (hasCategory('バックエンド')) {
+      <section class="panel">
+        <h2>リクエスト・レスポンス</h2>
+        <div class="grid two">
+          <label
+            >リクエスト例<textarea
+              class="code"
+              name="request"
+              [(ngModel)]="draft.request"
+              rows="6"
+              placeholder="メソッド、URL、JSONなど"
+            ></textarea></label
+          ><label
+            >レスポンス例<textarea
+              class="code"
+              name="response"
+              [(ngModel)]="draft.response"
+              rows="6"
+              placeholder="ステータス、JSONなど"
+            ></textarea>
+          </label>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>DBテーブル・クエリ</h2>
+        <label
+          >テーブル定義・説明<textarea
+            name="tables"
+            [(ngModel)]="draft.tables"
+            rows="4"
+            placeholder="テーブル名、カラム名、型など"
+          ></textarea></label
+        ><label
+          >SQL<textarea
+            class="code"
+            name="sql"
+            [(ngModel)]="draft.sql"
+            rows="4"
+            placeholder="SELECT ..."
+          ></textarea>
+        </label>
+      </section>
+    }
+    <div class="actions">
+      <button type="button" class="primary" (click)="saveRecipe()">レシピを保存</button>
+      <button type="button" class="secondary" (click)="restoreDraft()">一時保存を復元</button
+      ><button type="submit" class="primary">入力内容を一時保存</button>
+    </div>
+    <p class="hint">
+      一時保存はブラウザ内に1件保存します。「レシピを保存」はSQL
+      Serverに保存します。画像も一緒に保存します。一時保存はブラウザの容量制限を超えると失敗する場合があります。
+    </p>
+    @if (message()) {
+      <p class="status" role="status">{{ message() }}</p>
+    }
+  </form>
+</section>

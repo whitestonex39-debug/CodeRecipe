@@ -1,0 +1,35 @@
+<section class="hero">
+  <img
+    class="art"
+    src="images/code-bowl-pan.png"
+    alt="コードを料理するボウルとフライパンのイラスト"
+  />
+  <div class="hero-copy">
+    <h1>My Recipe Book</h1>
+    <div class="hero-actions">
+      <label class="search"
+        ><span class="sr-only">レシピを検索</span
+        ><input
+          name="query"
+          [(ngModel)]="query"
+          (ngModelChange)="updateFilters()"
+          placeholder="レシピを検索..."
+        /><span aria-hidden="true">⌕</span></label
+      ><label class="category-filter"
+        ><span class="sr-only">区分</span
+        ><select [(ngModel)]="category" (ngModelChange)="updateFilters()">
+          <option value="">すべての区分</option>
+          <option>機能</option>
+          <option>フロントエンド</option>
+          <option>HTML/CSS</option>
+          <option>バックエンド</option>
+        </select></label
+      ><a class="new" routerLink="/recipes/new">＋ 新しいレシピ</a>
+    </div>
+  </div>
+  <img
+    class="chef-illustration"
+    src="images/chef-coding-smiling.png"
+    alt="笑顔でパソコンを使うコックさん"
+  />
+</section>

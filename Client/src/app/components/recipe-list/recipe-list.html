@@ -1,0 +1,43 @@
+<section class="dashboard" id="recipes">
+  <div>
+    <div class="heading">
+      <h2>レシピ一覧</h2>
+      <span>{{ filtered().length }}件</span>
+    </div>
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    } @else {
+      <div class="cards">
+        @for (recipe of visible(); track recipe.id) {
+          <a class="card card-link" [routerLink]="['/recipes', recipe.id]">
+            <img
+              class="recipe-cover"
+              [src]="recipeImage(recipe.data['image'], recipe.data.categories)"
+              alt=""
+            />
+            <h3>{{ recipe.data.title }}</h3>
+            <p>{{ recipe.data.categories?.join('・') }}</p>
+          </a>
+        } @empty {
+          <p>該当するレシピがありません。</p>
+        }
+      </div>
+      <nav class="pagination" aria-label="ページ切り替え">
+        <label class="page-size"
+          >表示件数
+          <select [value]="pageSize()" (change)="changePageSize($event)">
+            <option [value]="10">10件</option>
+            <option [value]="25">25件</option>
+            <option [value]="50">50件</option>
+            <option [value]="100">100件</option>
+          </select>
+        </label>
+        <button type="button" (click)="page.set(page() - 1)" [disabled]="page() === 1">前へ</button
+        ><span>{{ page() }} / {{ pages() }}</span
+        ><button type="button" (click)="page.set(page() + 1)" [disabled]="page() >= pages()">
+          次へ
+        </button>
+      </nav>
+    }
+  </div>
+</section>

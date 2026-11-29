@@ -1,0 +1,264 @@
+:host {
+  display: block;
+  color: #392e29;
+}
+.create-page {
+  max-width: 1000px;
+  margin: 24px auto;
+  padding: 32px;
+  border: 3px double #d7a477;
+  border-radius: 12px;
+  background: #fff8e9d9;
+  box-shadow: inset 0 0 20px #efd8b6;
+}
+.back-link {
+  color: #a32e2c;
+  font-weight: 700;
+  text-decoration: none;
+}
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #dfbb95;
+  margin: 22px 0 26px;
+  padding-bottom: 18px;
+}
+.page-heading h1 {
+  margin: 4px 0 8px;
+  font-size: 28px;
+  color: #a32e2c;
+}
+.page-heading p {
+  margin: 0;
+}
+.eyebrow {
+  color: #b75b4b;
+  font:
+    bold 12px Georgia,
+    serif;
+  letter-spacing: 0.16em;
+}
+.panel {
+  padding: 22px 24px;
+  margin-bottom: 18px;
+  border: 1px solid #dfbb95;
+  border-radius: 10px;
+  background: #fffaf0b3;
+}
+h2 {
+  color: #a32e2c;
+  margin: 0 0 16px;
+  font-size: 19px;
+}
+h2::before {
+  content: '❧';
+  margin-right: 10px;
+  color: #c7926b;
+}
+label {
+  display: block;
+  font-weight: 700;
+  font-size: 14px;
+  margin: 12px 0;
+}
+input:not([type='checkbox']):not([type='radio']):not([type='file']),
+textarea,
+select {
+  display: block;
+  width: 100%;
+  margin-top: 7px;
+  padding: 10px 12px;
+  border: 1px solid #d7b18f;
+  border-radius: 6px;
+  background: #fffdf7;
+  color: #392e29;
+  font: inherit;
+}
+textarea {
+  resize: vertical;
+}
+.code {
+  font-family: Consolas, monospace;
+  font-weight: 400;
+}
+.grid {
+  display: grid;
+  gap: 16px;
+}
+.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 20px 0 0;
+}
+legend {
+  font-size: 14px;
+  font-weight: 700;
+}
+small,
+.hint {
+  color: #795f4d;
+  font-weight: 400;
+  font-size: 13px;
+}
+small {
+  display: block;
+  margin-top: 5px;
+}
+legend small,
+label small {
+  display: inline;
+  margin-left: 6px;
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+}
+.choices label {
+  font-weight: 400;
+}
+.choices input {
+  accent-color: #b93632;
+}
+.notice {
+  margin-top: 12px;
+  padding: 16px;
+  background: #f8ead7;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.notice p {
+  margin: 8px 0;
+}
+.previews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.previews img {
+  width: 130px;
+  height: 100px;
+  object-fit: contain;
+  border: 1px solid #dfbb95;
+  border-radius: 6px;
+}
+.actions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+button {
+  padding: 11px 20px;
+  border-radius: 24px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.primary {
+  background: #b93632;
+  color: #fff7e9;
+  border: 1px solid #b93632;
+}
+.secondary {
+  background: #fff8e9;
+  color: #a32e2c;
+  border: 1px solid #bf8261;
+}
+.status {
+  padding: 12px;
+  background: #f7e7ce;
+  border-radius: 6px;
+}
+@media (max-width: 700px) {
+  .create-page {
+    margin: 12px 0;
+    padding: 18px;
+  }
+  .panel {
+    padding: 16px;
+  }
+  .two {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+.recipe-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 24px;
+  align-items: start;
+}
+.recipe-heading .title-field,
+.recipe-heading .category-field {
+  margin: 0;
+}
+.folder-picker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 700;
+}
+.workspace-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.workspace-grid .panel {
+  min-width: 0;
+}
+.flow-panel textarea[name='flow'] {
+  min-height: 280px;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+@media (max-width: 800px) {
+  .recipe-heading,
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.recipe-heading {
+  display: block;
+}
+.recipe-identity {
+  width: 70%;
+  margin-top: 16px;
+}
+.recipe-identity label {
+  margin-top: 0;
+}
+@media (max-width: 800px) {
+  .recipe-identity {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+}
+.cover-preview {
+  display: block;
+  width: 200px;
+  height: 125px;
+  object-fit: contain;
+  border: 1px solid #dfbb95;
+  border-radius: 8px;
+  margin: 10px 0;
+}
+.view-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 16px 0;
+}
+.view-actions a {
+  color: #a32e2c;
+  font-weight: 700;
+}

@@ -10,3 +10,14 @@ obj/
 node_modules/
 dist/
 .angular/
+
+    const savedDisplayUnit = this.searchConditions?.displayUnit
+      ?? this.initDisplayUnit;
+
+・カレンダー→クリック＝EventClick()呼び出し→詳細ダイアログ開く
+・フォーム「displayUnit」→初期値としてinitDisplayUnit='10'が入ってる
+・searchConditions は、localStorageから読み出した設定を一時的に入れておく変数
+・displayUnitをフォームコントロールにバインド→トグルの反映
+・mat-button-toggle-group が、フォームコントロールの値と各ボタンの [value] を照合して、一致するボタンを自動で選択(個々のボタンに [selected] を書かない)
+→displayUnitの値がこのトグルのもつvalueに合致しない値だった場合は値を10分にして10分に合致させる
+includes() は保存値が配列内にあるときだけ true

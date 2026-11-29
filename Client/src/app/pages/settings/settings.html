@@ -1,0 +1,38 @@
+<section class="create-page">
+  <h1>設定</h1>
+  <section class="panel">
+    <h2>リポジトリ設定</h2>
+    <p class="hint">ローカルGitリポジトリのパスとリモートURLを登録します。</p>
+    <form (ngSubmit)="add()">
+      <label>名前<input name="name" [(ngModel)]="name" /></label
+      ><label
+        >ローカルリポジトリのフルパス<input
+          name="localPath"
+          [(ngModel)]="localPath"
+          placeholder="C:\Projects\sample" /></label
+      ><label
+        >リモートリポジトリURL<input
+          name="remoteUrl"
+          [(ngModel)]="remoteUrl"
+          placeholder="https://github.com/..." /></label
+      ><button class="primary" type="submit">登録する</button>
+      @if (error()) {
+        <p role="alert" class="status">{{ error() }}</p>
+      }
+    </form>
+  </section>
+  <section class="panel">
+    <h2>登録済みリポジトリ</h2>
+    @for (item of repositories(); track item.id) {
+      <p>
+        <strong>{{ item.name }}</strong> — {{ item.localPath }}
+        <button type="button" class="secondary" (click)="remove(item)">登録解除</button>
+      </p>
+    } @empty {
+      <p>登録されていません。</p>
+    }
+  </section>
+  @if (error()) {
+    <p role="alert">{{ error() }}</p>
+  }
+</section>
