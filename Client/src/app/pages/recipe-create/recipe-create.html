@@ -124,10 +124,15 @@
           ><textarea
             name="notes"
             [(ngModel)]="draft.notes"
+            (paste)="pasteNoteImage($event)"
             rows="6"
             placeholder="実装のポイントや注意点・依存関係などを記入"
-          ></textarea></label
-        ><label
+          ></textarea>
+        </label>
+        <p class="hint">
+          スクリーンショットをメモ欄に貼り付けると、下の画像欄に追加されます（1枚2MB以下）。
+        </p>
+        <label
           >画像を添付（1枚2MB以下）<input
             type="file"
             accept="image/*"

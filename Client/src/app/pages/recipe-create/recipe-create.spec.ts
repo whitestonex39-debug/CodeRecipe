@@ -5,6 +5,33 @@ import { ApiService } from '../../api';
 import { RecipeCreateComponent } from './recipe-create';
 
 describe('Recipe images', () => {
+  it('adds a pasted screenshot to note images', async () => {
+    await TestBed.configureTestingModule({
+      imports: [RecipeCreateComponent],
+      providers: [
+        provideRouter([]),
+        { provide: ApiService, useValue: { request: async () => [] } },
+      ],
+    }).compileComponents();
+    const fixture = TestBed.createComponent(RecipeCreateComponent);
+    fixture.detectChanges();
+    const textarea = fixture.nativeElement.querySelector(
+      'textarea[name="notes"]',
+    ) as HTMLTextAreaElement;
+    const file = new File(['screenshot'], 'screenshot.png', { type: 'image/png' });
+    const event = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'clipboardData', {
+      value: { items: [{ kind: 'file', type: 'image/png', getAsFile: () => file }] },
+    });
+    textarea.dispatchEvent(event);
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.previews img')?.getAttribute('src')).toMatch(
+        /^data:image\/png;base64,/,
+      );
+    });
+    expect(event.defaultPrevented).toBe(true);
+  });
   it('previews a selected cover and removes it', async () => {
     await TestBed.configureTestingModule({
       imports: [RecipeCreateComponent],

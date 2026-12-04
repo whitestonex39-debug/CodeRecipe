@@ -34,7 +34,7 @@
     </section>
     <section class="panel">
       <h2>技術・実装メモ</h2>
-      <pre>{{ item.data['notes'] }}</pre>
+      <pre class="notes-text">{{ item.data['notes'] }}</pre>
       <div class="previews">
         @for (image of item.data['noteImages'] || []; track $index) {
           <img [src]="image" [alt]="'技術・実装メモの画像 ' + ($index + 1)" />

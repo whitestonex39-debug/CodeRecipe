@@ -191,10 +191,25 @@ export class RecipeCreateComponent {
   protected async readImages(event: Event, target: 'notes' | 'screen'): Promise<void> {
     const input = event.target as HTMLInputElement;
     const files = Array.from(input.files ?? []);
+    try {
+      await this.addImages(files, target);
+    } finally {
+      input.value = '';
+    }
+  }
+  protected async pasteNoteImage(event: ClipboardEvent): Promise<void> {
+    const files = Array.from(event.clipboardData?.items ?? [])
+      .filter((item) => item.kind === 'file' && item.type.startsWith('image/'))
+      .map((item) => item.getAsFile())
+      .filter((file): file is File => file !== null);
+    if (!files.length) return;
+    event.preventDefault();
+    await this.addImages(files, 'notes');
+  }
+  private async addImages(files: File[], target: 'notes' | 'screen'): Promise<void> {
     if (!files.length) return;
     if (files.some((file) => !file.type.startsWith('image/') || file.size > 2 * 1024 * 1024)) {
       this.message.set('添付画像は1枚あたり2MB以下の画像を選択してください。');
-      input.value = '';
       return;
     }
     try {
@@ -222,10 +237,9 @@ export class RecipeCreateComponent {
       if (target === 'notes') this.draft.noteImages = [...current, ...previews];
       else this.draft.screenImages = [...current, ...previews];
       this.message.set('');
+      this.changeDetector.markForCheck();
     } catch {
       this.message.set('画像を読み込めませんでした。');
-    } finally {
-      input.value = '';
     }
   }
   protected removeImage(target: 'notes' | 'screen', index: number): void {
